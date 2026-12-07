@@ -1,27 +1,5 @@
 fun main() {
-    val ls = readInput("Day07").map {
-        val t = it.split(" ")
-        val name = t[0]
-        check(t[1] == "is")
-        when (t[2]) {
-            "at" -> {
-                val (x, y) = t[3].split(",").map { it.toInt() }
-                Fix(name, x, y)
-            }
-
-            "between" -> {
-                check(t[4] == "and")
-                Mid(name, t[3], t[5])
-            }
-
-            else -> {
-                check(t[3] == "from")
-                val (x, y) = t[2].split(",").map { it.toInt() }
-                Ofs(name, x, y, t[4])
-            }
-        }
-    }
-
+    val ls = read07Input()
     val target = if (ls.size > 8) /*real*/ "X" else /*test*/ "SHOVEL"
 
     val eqs = HashSet<Eq>()
@@ -67,16 +45,6 @@ fun main() {
         known[n1]?.let { fix(n2, it.x, it.y) }
         known[n2]?.let { fix(n1, it.x, it.y) }
         println("EQUIVALENCE: $n1 == $n2")
-    }
-
-    fun buildDef(p0: Part, eq: Eq): Eq {
-        val d = -p0.mul
-        val df = ArrayList<Part>()
-        for (p1 in eq.f) if (p1 != p0) {
-            df += Part(p1.base, p1.mul / d)
-        }
-        val def = Eq(df, eq.x / d, eq.y / d)
-        return def
     }
 
     fun add(eq0: Eq): Boolean {
@@ -178,25 +146,5 @@ fun main() {
         println("!!! Answer is NOT FOUND !!!")
     } else {
         println("ANSWER $target = ${s.x},${s.y}")
-    }
-}
-
-data class Pt(val x: Rat, val y: Rat) {
-    override fun toString(): String = "($x,$y)"
-}
-
-data class Part(val base: String, val mul: Rat = Rat.ONE) {
-    override fun toString(): String = when {
-        mul.isOne() -> base
-        mul.isMinusOne() -> "-$base"
-        else -> "$mul*$base"
-    }
-}
-
-data class Eq(val f: List<Part>, val x: Rat = Rat.ZERO, val y: Rat = Rat.ZERO) {
-    override fun toString(): String {
-        var s = f.joinToString(" + ")
-        if (!x.isZero() || !y.isZero()) s += " + ($x,$y)"
-        return s
     }
 }
