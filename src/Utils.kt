@@ -14,6 +14,7 @@ fun <R> List<String>.parts(map: (List<String>) -> R): List<R> = buildList {
     var cur = ArrayList<String>()
     for (s in this@parts) {
         if (s == "") {
+            if (cur.isEmpty()) continue
             add(map(cur))
             cur = ArrayList()
             continue
